@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}My shelf · BookNest{% endblock %}
+{% block content %}
+<section class="wrap page-head">
+    <div>
+        <span class="eyebrow">Your loans</span>
+        <h1>My shelf</h1>
+        <p class="sub">{{ records|length }} book{{ '' if records|length == 1 else 's' }} borrowed</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('books') }}">Find another book</a>
+</section>
+
+<section class="wrap">
+    {% if records %}
+    <div class="loan-list">
+        {% for record in records %}
+        <article class="loan-row">
+            <div class="loan-cover cover-{{ loop.index0 % 6 }}" aria-hidden="true">{{ record.title[:1] }}</div>
+            <div class="loan-info">
+                <h2>{{ record.title }}</h2>
+                <p class="book-author">by {{ record.author }} · {{ record.category }}</p>
+                <p class="loan-dates">
+                    Borrowed {{ record.borrowed_on }} · Due {{ record.due_on }}
+                    {% if record.overdue %}
+                        <span class="badge badge-out">Overdue</span>
+                    {% elif record.days_left <= 3 %}
+                        <span class="badge badge-warn">{{ record.days_left }} days left</span>
+                    {% else %}
+                        <span class="badge badge-ok">{{ record.days_left }} days left</span>
+                    {% endif %}
+                </p>
+            </div>
+            <form method="POST" action="{{ url_for('return_book', record_id=record.id) }}">
+                <button class="btn btn-ghost" type="submit">Return</button>
+            </form>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>Your shelf is empty</h2>
+        <p>Borrow your first book and it will show up here with its due date.</p>
+        <a class="btn btn-primary" href="{{ url_for('books') }}">Browse the shelf</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

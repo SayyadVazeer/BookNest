@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Create account · BookNest{% endblock %}
+{% block content %}
+<section class="wrap auth-shell">
+    <div class="auth-card">
+        <div class="auth-main">
+            <h1>Create your account</h1>
+            <p class="sub">It takes a moment. Then the whole shelf is open to you.</p>
+
+            <form method="POST" novalidate>
+                <div class="field">
+                    <label for="name">Full name</label>
+                    <input id="name" type="text" name="name" placeholder="Ada Lovelace"
+                           autocomplete="name" required>
+                </div>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" type="email" name="email" placeholder="you@example.com"
+                           autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" placeholder="At least 6 characters"
+                           autocomplete="new-password" minlength="6" required>
+                    <span class="hint">Use 6 or more characters.</span>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Create account</button>
+            </form>
+
+            <p class="auth-switch">
+                Already have an account? <a href="{{ url_for('signin') }}">Sign in</a>
+            </p>
+        </div>
+
+        <aside class="auth-aside">
+            <span class="eyebrow light">Your shelf</span>
+            <p class="quote">Keep the books you love in one quiet place.</p>
+            <p class="quote-by">Borrow, track, return.</p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

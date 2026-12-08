@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Sign in · BookNest{% endblock %}
+{% block content %}
+<section class="wrap auth-shell">
+    <div class="auth-card">
+        <div class="auth-main">
+            <h1>Welcome back</h1>
+            <p class="sub">Sign in to browse the shelf and pick up where you left off.</p>
+
+            <form method="POST" novalidate>
+                <div class="field">
+                    <label for="email">Email address</label>
+                    <input id="email" type="email" name="email" placeholder="you@example.com"
+                           autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" placeholder="Your password"
+                           autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+            </form>
+
+            <p class="auth-switch">
+                New here? <a href="{{ url_for('signup') }}">Create an account</a>
+            </p>
+        </div>
+
+        <aside class="auth-aside">
+            <span class="eyebrow light">BookNest</span>
+            <p class="quote">&ldquo;A reader lives a thousand lives before he dies.&rdquo;</p>
+            <p class="quote-by">George R. R. Martin</p>
+        </aside>
+    </div>
+</section>
+{% endblock %}

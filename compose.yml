@@ -1,0 +1,120 @@
+name: booknest
+
+services:
+  db:
+    build: ./database
+    image: ${IMAGE_PREFIX:-booknest}-db:${IMAGE_TAG:-latest}
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+  auth_service:
+    build: ./auth
+    image: ${IMAGE_PREFIX:-booknest}-auth:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: digital_library
+    ports:
+      - "5001:5001"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  book_service:
+    build: ./book
+    image: ${IMAGE_PREFIX:-booknest}-book:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: digital_library
+    ports:
+      - "5002:5002"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5002/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  borrow_service:
+    build: ./borrow
+    image: ${IMAGE_PREFIX:-booknest}-borrow:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: digital_library
+    ports:
+      - "5003:5003"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5003/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  frontend:
+    build: .
+    image: ${IMAGE_PREFIX:-booknest}-frontend:${IMAGE_TAG:-latest}
+    environment:
+      SECRET_KEY: dev-secret-change-me
+      AUTH_URL: http://auth_service:5001
+      BOOK_URL: http://book_service:5002
+      BORROW_URL: http://borrow_service:5003
+    ports:
+      - "5000:5000"
+    depends_on:
+      auth_service:
+        condition: service_healthy
+      book_service:
+        condition: service_healthy
+      borrow_service:
+        condition: service_healthy
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  db_data:
+
+networks:
+  booknest:
+    driver: bridge

@@ -1,0 +1,139 @@
+# Docker Swarm stack for BookNest.
+# `docker stack deploy` ignores build:, so images must already be in a registry.
+# IMAGE_PREFIX and IMAGE_TAG are supplied by the Jenkins pipeline.
+version: "3.8"
+
+services:
+  db:
+    image: ${IMAGE_PREFIX:-booknest}-db:${IMAGE_TAG:-latest}
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_ROOT_HOST: "%"
+    ports:
+      - target: 3306
+        published: 3306
+        mode: ingress
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -proot --silent"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+
+  auth_service:
+    image: ${IMAGE_PREFIX:-booknest}-auth:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: digital_library
+    ports:
+      - target: 5001
+        published: 5001
+        mode: ingress
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+
+  book_service:
+    image: ${IMAGE_PREFIX:-booknest}-book:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: digital_library
+    ports:
+      - target: 5002
+        published: 5002
+        mode: ingress
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5002/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+
+  borrow_service:
+    image: ${IMAGE_PREFIX:-booknest}-borrow:${IMAGE_TAG:-latest}
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: digital_library
+    ports:
+      - target: 5003
+        published: 5003
+        mode: ingress
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5003/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+
+  frontend:
+    image: ${IMAGE_PREFIX:-booknest}-frontend:${IMAGE_TAG:-latest}
+    environment:
+      SECRET_KEY: change-me-in-production
+      AUTH_URL: http://auth_service:5001
+      BOOK_URL: http://book_service:5002
+      BORROW_URL: http://borrow_service:5003
+    ports:
+      - target: 5000
+        published: 5000
+        mode: ingress
+    networks:
+      - booknest
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        delay: 10s
+        max_attempts: 5
+
+volumes:
+  db_data:
+
+networks:
+  booknest:
+    driver: overlay

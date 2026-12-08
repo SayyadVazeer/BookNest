@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Browse books · BookNest{% endblock %}
+{% block content %}
+<section class="wrap page-head">
+    <div>
+        <span class="eyebrow">The shelf</span>
+        <h1>Browse books</h1>
+        <p class="sub">{{ books|length }} title{{ '' if books|length == 1 else 's' }}{% if query %} matching &ldquo;{{ query }}&rdquo;{% endif %}</p>
+    </div>
+    <a class="btn btn-ghost" href="{{ url_for('mybooks') }}">My shelf</a>
+</section>
+
+<section class="wrap">
+    <form class="search-bar" method="GET" action="{{ url_for('books') }}" role="search">
+        <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input type="search" name="q" value="{{ query }}" placeholder="Search by title or author"
+               aria-label="Search by title or author">
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+        <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+
+    <div class="chip-row">
+        <a class="chip {{ 'is-active' if not category }}" href="{{ url_for('books', q=query or None) }}">All</a>
+        {% for item in categories %}
+            <a class="chip {{ 'is-active' if category == item }}"
+               href="{{ url_for('books', q=query or None, category=item) }}">{{ item }}</a>
+        {% endfor %}
+    </div>
+
+    {% if books %}
+    <div class="book-grid">
+        {% for book in books %}
+        <article class="book-card">
+            <div class="book-cover cover-{{ loop.index0 % 6 }}">
+                <span class="cover-cat">{{ book.category }}</span>
+                <span class="cover-title">{{ book.title }}</span>
+                <span class="cover-author">{{ book.author }}</span>
+            </div>
+            <div class="book-body">
+                <div class="book-top">
+                    <h2 class="book-title">{{ book.title }}</h2>
+                    <p class="book-author">by {{ book.author }}</p>
+                </div>
+                <p class="book-desc">{{ book.description }}</p>
+                <div class="book-foot">
+                    {% if book.available > 0 %}
+                        <span class="badge badge-ok">{{ book.available }} of {{ book.total_copies }} available</span>
+                    {% else %}
+                        <span class="badge badge-out">All copies out</span>
+                    {% endif %}
+                    {% if book.available > 0 %}
+                        <form method="POST" action="{{ url_for('borrow', book_id=book.id) }}">
+                            <button class="btn btn-primary btn-sm" type="submit">Borrow</button>
+                        </form>
+                    {% else %}
+                        <button class="btn btn-disabled btn-sm" type="button" disabled>Unavailable</button>
+                    {% endif %}
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h2>No books match that search</h2>
+        <p>Try a different title, author or category.</p>
+        <a class="btn btn-ghost" href="{{ url_for('books') }}">Clear filters</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

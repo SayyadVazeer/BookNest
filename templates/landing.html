@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}BookNest · Borrow books without the clutter{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="wrap hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow">Digital library</span>
+            <h1>A calmer way to <em>find your next book.</em></h1>
+            <p class="lede">
+                Search the shelf, borrow a copy in one click, and return it when you are done.
+                BookNest is a small microservices app built to practice Docker and Jenkins end to end.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" href="{{ url_for('signup') }}">Create your account</a>
+                <a class="btn btn-ghost btn-lg" href="{{ url_for('signin') }}">I already have one</a>
+            </div>
+            <ul class="hero-points">
+                <li>12 curated titles across six categories</li>
+                <li>14-day loans with a clear due date</li>
+                <li>Five services, one compose file</li>
+            </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <div class="stack">
+                <span class="spine spine-a">Software</span>
+                <span class="spine spine-b">DevOps</span>
+                <span class="spine spine-c">Fiction</span>
+            </div>
+            <div class="float-card">
+                <span class="float-label">On your shelf</span>
+                <strong>Clean Code</strong>
+                <span class="float-meta">Due in 12 days</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="wrap feature-grid">
+    <article class="feature">
+        <h2>Borrow in two clicks</h2>
+        <p>Pick a title, press Borrow, and the copy is reserved for you right away.</p>
+    </article>
+    <article class="feature">
+        <h2>Know what is due</h2>
+        <p>Every loan shows its return date and how many days you have left.</p>
+    </article>
+    <article class="feature">
+        <h2>Practice the pipeline</h2>
+        <p>Same app, five containers, deployable as a Docker stack from Jenkins.</p>
+    </article>
+</section>
+{% endblock %}
