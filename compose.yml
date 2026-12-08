@@ -1,6 +1,6 @@
 services:
   db:
-    image: sayyadvazeer/booknest:db
+    image: sayyadvazeer/booknest:database
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_ROOT_HOST: "%"
