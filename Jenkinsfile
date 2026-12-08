@@ -47,7 +47,7 @@ pipeline {
             steps {
                 sh '''
                     set -euo pipefail
-                    docker run --rm -v "$WORKSPACE:/src" -w /src python:3.9-slim sh -c '
+                    docker run --rm -v "$WORKSPACE:/src" -w /src python:3.12-slim sh -c '
                         pip install --quiet --no-cache-dir flake8==7.1.1 &&
                         flake8 .
                     '
@@ -99,7 +99,7 @@ pipeline {
                     docker run --rm \
                         -v "$WORKSPACE:/src" -w /src \
                         -e "GATE_SEVERITY=${GATE_SEVERITY}" \
-                        python:3.9-slim python ci/quality_gate.py reports
+                        python:3.12-slim python ci/quality_gate.py reports
                 '''
             }
         }

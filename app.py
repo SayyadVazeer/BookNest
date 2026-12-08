@@ -132,6 +132,7 @@ def signin():
                 flash(error, "error")
             elif response.status_code == 200:
                 user = payload(response)
+                session.clear()
                 session["user_id"] = user.get("user_id")
                 session["name"] = user.get("name", "Reader")
                 flash(f"Welcome back, {session['name'].split()[0]}!", "success")

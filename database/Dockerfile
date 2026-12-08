@@ -1,4 +1,4 @@
-FROM mysql:8.0
+FROM mysql:8.4
 
 ENV MYSQL_ROOT_PASSWORD=root \
     MYSQL_ROOT_HOST=% \

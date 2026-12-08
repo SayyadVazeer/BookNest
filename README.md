@@ -11,7 +11,7 @@ borrow service and MySQL.
 | `auth_service`   | `auth/`     | 5001 | Sign up / sign in, password hashing              |
 | `book_service`   | `book/`     | 5002 | Catalog, search, per-title availability          |
 | `borrow_service` | `borrow/`   | 5003 | Borrow, my shelf, return (row-locked copies)     |
-| `db`             | `database/` | 3306 | MySQL 8 with schema + 12 seeded books            |
+| `db`             | `database/` | 3306 | MySQL 8.4 with schema + 12 seeded books          |
 
 Each service has its own `Dockerfile`, runs as a non-root user (except MySQL),
 and exposes a `/health` endpoint used by health checks and the deploy stage.
@@ -115,6 +115,22 @@ compose.yml           local development (builds images)
 docker-stack.yml      Swarm stack (uses registry images)
 Jenkinsfile           CI/CD pipeline
 ```
+
+## Image security
+
+- Application images use `python:3.12-slim` (3.9 is end-of-life) and run as the
+  non-root `appuser`.
+- Dependencies are pinned, and images are built with `--no-cache-dir` and no
+  compilers left behind.
+- `database/` builds on MySQL 8.4 LTS; MySQL 8.0 reached end of life in April 2026.
+- The Scan stage runs Trivy with `--ignore-unfixed`, and the quality gate blocks
+  fixable HIGH/CRITICAL findings in the four application images. `db` is
+  reported as advisory because it is a vendor base image.
+- On Docker Desktop for Windows the Trivy container cannot mount
+  `/var/run/docker.sock`, so scan image tarballs there instead:
+  `docker save booknest-frontend:latest -o frontend.tar` then
+  `trivy image --input frontend.tar`. On a Linux Jenkins agent the Jenkinsfile
+  works as written.
 
 ## Notes
 

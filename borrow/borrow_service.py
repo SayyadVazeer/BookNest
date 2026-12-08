@@ -74,10 +74,14 @@ def borrow_book():
             conn.rollback()
             return jsonify({"message": "You already have this book on your shelf"}), 409
 
-        cursor.execute(
-            "INSERT INTO borrow_records (user_id, book_id) VALUES (%s, %s)",
-            (user_id, book_id),
-        )
+        try:
+            cursor.execute(
+                "INSERT INTO borrow_records (user_id, book_id) VALUES (%s, %s)",
+                (user_id, book_id),
+            )
+        except mysql.connector.IntegrityError:
+            conn.rollback()
+            return jsonify({"message": "That user does not exist"}), 400
         record_id = cursor.lastrowid
         conn.commit()
     finally:
@@ -94,8 +98,7 @@ def my_books(user_id):
     try:
         cursor.execute(
             """
-            SELECT br.id, b.title, b.author, b.category,
-                   DATE_FORMAT(br.borrowed_at, '%%Y-%%m-%%d') AS borrowed_on
+            SELECT br.id, b.title, b.author, b.category, br.borrowed_at AS borrowed_on
             FROM borrow_records br
             JOIN books b ON b.id = br.book_id
             WHERE br.user_id = %s AND br.returned_at IS NULL
@@ -107,6 +110,10 @@ def my_books(user_id):
     finally:
         cursor.close()
         conn.close()
+
+    for record in records:
+        borrowed = record.get("borrowed_on")
+        record["borrowed_on"] = borrowed.strftime("%Y-%m-%d") if borrowed else None
 
     return jsonify(records), 200
 

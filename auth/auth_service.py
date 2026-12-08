@@ -46,6 +46,10 @@ def signup():
     if not name or not email or not password:
         return jsonify({"message": "Name, email and password are required"}), 400
 
+    local_part, _, domain = email.partition("@")
+    if not local_part or "." not in domain:
+        return jsonify({"message": "Enter a valid email address"}), 400
+
     conn = get_db()
     cursor = conn.cursor()
     try:
