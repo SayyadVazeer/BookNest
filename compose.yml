@@ -1,9 +1,6 @@
-name: booknest
-
 services:
   db:
-    build: ./database
-    image: ${IMAGE_PREFIX:-booknest}-db:${IMAGE_TAG:-latest}
+    image: sayyadvazeer/booknest:db
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_ROOT_HOST: "%"
@@ -21,18 +18,16 @@ services:
       start_period: 40s
 
   auth_service:
-    build: ./auth
-    image: ${IMAGE_PREFIX:-booknest}-auth:${IMAGE_TAG:-latest}
+    image: sayyadvazeer/booknest:auth
     environment:
       DB_HOST: db
       DB_USER: root
       DB_PASSWORD: root
       DB_NAME: digital_library
+    depends_on:
+      - db
     ports:
       - "5001:5001"
-    depends_on:
-      db:
-        condition: service_healthy
     networks:
       - booknest
     healthcheck:
@@ -44,7 +39,7 @@ services:
 
   book_service:
     build: ./book
-    image: ${IMAGE_PREFIX:-booknest}-book:${IMAGE_TAG:-latest}
+    image: sayyadvazeer/booknest:book
     environment:
       DB_HOST: db
       DB_USER: root
@@ -53,8 +48,7 @@ services:
     ports:
       - "5002:5002"
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     networks:
       - booknest
     healthcheck:
@@ -66,7 +60,7 @@ services:
 
   borrow_service:
     build: ./borrow
-    image: ${IMAGE_PREFIX:-booknest}-borrow:${IMAGE_TAG:-latest}
+    image: sayyadvazeer/booknest:borrow
     environment:
       DB_HOST: db
       DB_USER: root
@@ -75,8 +69,7 @@ services:
     ports:
       - "5003:5003"
     depends_on:
-      db:
-        condition: service_healthy
+      - db
     networks:
       - booknest
     healthcheck:
@@ -87,8 +80,7 @@ services:
       start_period: 20s
 
   frontend:
-    build: .
-    image: ${IMAGE_PREFIX:-booknest}-frontend:${IMAGE_TAG:-latest}
+    image: sayyadvazeer/booknest:frontend
     environment:
       SECRET_KEY: dev-secret-change-me
       AUTH_URL: http://auth_service:5001
@@ -97,12 +89,9 @@ services:
     ports:
       - "5000:5000"
     depends_on:
-      auth_service:
-        condition: service_healthy
-      book_service:
-        condition: service_healthy
-      borrow_service:
-        condition: service_healthy
+      - auth_service
+      - book_service
+      - borrow_service
     networks:
       - booknest
     healthcheck:
