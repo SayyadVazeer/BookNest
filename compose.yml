@@ -106,4 +106,4 @@ volumes:
 
 networks:
   booknest:
-    driver: bridge
+    driver: overlay
